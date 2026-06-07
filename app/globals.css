@@ -306,6 +306,19 @@ button {
   color: var(--texte);
 }
 
+/* Énigmes (phrases plus longues) : police réduite et lisible. */
+.question-texte.longue {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+/* Réponses en mots (français) : on réduit un peu pour que ça tienne. */
+.btn-choix.texte-long {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  padding: 16px 8px;
+}
+
 .grille-choix {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -41,6 +41,38 @@ export function useRecompenses() {
   return { etoiles, ajouterEtoiles, ready };
 }
 
+// Date du jour au format AAAA-MM-JJ (heure locale).
+function jourActuel() {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const j = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${j}`;
+}
+
+// Mémoire des questions déjà vues AUJOURD'HUI (remise à zéro chaque jour).
+// Empêche une même question de revenir dans la même journée.
+export function useMemoireDuJour() {
+  const [data, setData] = useLocalStorage("vuesDuJour", { date: "", ids: [] });
+
+  const today = jourActuel();
+  const ids = data.date === today ? data.ids : [];
+
+  const aVue = useCallback((id) => ids.includes(id), [ids]);
+
+  const marquerVue = useCallback(
+    (id) =>
+      setData((d) => {
+        const t = jourActuel();
+        const base = d.date === t ? d.ids : [];
+        if (base.includes(id)) return { date: t, ids: base };
+        return { date: t, ids: [...base, id] };
+      }),
+    [setData]
+  );
+
+  return { aVue, marquerVue };
+}
+
 // Liste des badges débloqués selon le nombre d'étoiles.
 export const BADGES = [
   { seuil: 5, emoji: "🌱", nom: "Petite pousse" },

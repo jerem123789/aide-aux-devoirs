@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { genererExercice, BRAVO, ESSAIE_ENCORE } from "../lib/exercices";
+import { useMemoireDuJour } from "../lib/store";
 
 const TOTAL = 5; // 5 questions par série : court, adapté à l'attention
 
@@ -17,9 +18,19 @@ export default function Exercices({ ajouterEtoiles }) {
   const [retour, setRetour] = useState(null); // {ok, message, choix}
   const [fini, setFini] = useState(false);
 
+  // Mémoire des questions déjà vues aujourd'hui (pas de répétition dans la journée).
+  const { aVue, marquerVue } = useMemoireDuJour();
+
+  // Génère une question pas encore vue aujourd'hui et la mémorise.
+  function tirerExercice(m) {
+    const e = genererExercice(m, aVue);
+    marquerVue(e.id);
+    return e;
+  }
+
   function commencer(m) {
     setMatiere(m);
-    setEx(genererExercice(m));
+    setEx(tirerExercice(m));
     setNumero(1);
     setBonnes(0);
     setRetour(null);
@@ -46,7 +57,7 @@ export default function Exercices({ ajouterEtoiles }) {
       ajouterEtoiles(2); // bonus de fin de série
       return;
     }
-    setEx(genererExercice(matiere));
+    setEx(tirerExercice(matiere));
     setNumero((n) => n + 1);
     setRetour(null);
   }
@@ -55,17 +66,17 @@ export default function Exercices({ ajouterEtoiles }) {
   if (!matiere) {
     return (
       <div className="ecran">
-        <h2 className="titre-section">🎲 On joue avec quoi ?</h2>
+        <h2 className="titre-section">🪄 Choisis ta quête !</h2>
         <div className="grille-activites">
           <button className="carte-activite couleur-maths" onClick={() => commencer("maths")}>
-            <span className="carte-emoji">🔢</span>
-            <span className="carte-titre">Les maths</span>
-            <span className="carte-sous">Additions, soustractions, tables</span>
+            <span className="carte-emoji">🧪</span>
+            <span className="carte-titre">La potion des nombres</span>
+            <span className="carte-sous">Énigmes magiques de calcul</span>
           </button>
           <button className="carte-activite couleur-francais" onClick={() => commencer("francais")}>
-            <span className="carte-emoji">🔤</span>
-            <span className="carte-titre">Le français</span>
-            <span className="carte-sous">Mots, contraires, lecture</span>
+            <span className="carte-emoji">📜</span>
+            <span className="carte-titre">Le grimoire des mots</span>
+            <span className="carte-sous">Sorcières, dragons et légendes</span>
           </button>
         </div>
       </div>
@@ -77,15 +88,15 @@ export default function Exercices({ ajouterEtoiles }) {
     return (
       <div className="ecran centre">
         <div className="celebration">
-          <div className="celebration-emoji">🎉</div>
-          <h2 className="titre-section">Super travail !</h2>
+          <div className="celebration-emoji">🏆</div>
+          <h2 className="titre-section">Quête réussie !</h2>
           <p className="grand-texte">
-            Tu as réussi {bonnes} / {TOTAL} questions
+            Tu as gagné {bonnes} / {TOTAL} défis magiques
           </p>
-          <p className="etoiles-gagnees">Tu as gagné des étoiles ⭐</p>
+          <p className="etoiles-gagnees">Des étoiles de plus dans ton grimoire ⭐</p>
           <div className="boutons-fin">
             <button className="btn-principal" onClick={() => commencer(matiere)}>
-              🔁 Rejouer
+              🪄 Nouvelle quête
             </button>
             <button className="btn-secondaire" onClick={() => setMatiere(null)}>
               ↩️ Changer
@@ -113,12 +124,15 @@ export default function Exercices({ ajouterEtoiles }) {
 
       <div className="carte-question">
         {ex.indice && <div className="indice-emoji">{ex.indice}</div>}
-        <h2 className="question-texte">{ex.question}</h2>
+        <h2 className={"question-texte" + (ex.question.length > 28 ? " longue" : "")}>
+          {ex.question}
+        </h2>
       </div>
 
       <div className="grille-choix">
         {ex.choix.map((c) => {
           let cls = "btn-choix";
+          if (c.length > 8) cls += " texte-long";
           if (retour && retour.choix === c) {
             cls += retour.ok ? " bon" : " presque";
           }
