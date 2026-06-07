@@ -1,0 +1,17 @@
+{
+  "name": "aide-aux-devoirs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application d'aide aux devoirs pensée pour une enfant de 8 ans avec un TDAH",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "14.2.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}
